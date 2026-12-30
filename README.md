@@ -1,9 +1,11 @@
 # Planner demo
 
-Public static build of the Planner browser editor.
+[Open the public Planner demo](https://prog76.github.io/Planner-demo/)
 
-**Demo:** https://prog76.github.io/Planner-demo/
+This repository contains generated WebAssembly assets and the GitHub Pages
+deployment workflow. The private [Planner repository](https://github.com/prog76/Planner)
+builds and updates the payload automatically on pushes to its default branch.
+The Pages workflow verifies the payload checksum and deploys it on push.
 
-The application runs in the browser. The source and development history are in the private [Planner repository](https://github.com/prog76/Planner). This repository contains only the generated static demo and its deployment workflow.
-
-The payload consists of numbered base64 chunks of a gzip-compressed tar archive. To publish a new build, prepare the static site for the `/Planner-demo/` base path, package it, replace all chunks, and update the SHA-256 in the workflow. A push to main deploys it to Pages.
+The private repository's Actions workflow authenticates with a write-enabled
+deploy key scoped to this repository. No personal access token is required.
