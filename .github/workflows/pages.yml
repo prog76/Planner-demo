@@ -20,9 +20,18 @@ jobs:
         run: |
           set -euo pipefail
           cat payload/part-*.b64 | base64 --decode > "$RUNNER_TEMP/site.tar.gz"
-          echo "daeb496f6b1c41285f9638988de602c83f93c9f5380ea3e54c460011d59f0197  $RUNNER_TEMP/site.tar.gz" | sha256sum --check
+          echo "$(cat payload/sha256)  $RUNNER_TEMP/site.tar.gz" | sha256sum --check
           mkdir site
           tar -xzf "$RUNNER_TEMP/site.tar.gz" -C site
+          python3 - <<'PY'
+          import hashlib, re
+          from pathlib import Path
+          site = Path("site")
+          version = hashlib.sha256((site / "_framework/dotnet.js").read_bytes()).hexdigest()[:16]
+          index = site / "index.html"
+          text = re.sub(r"v=(?:hall-draft-repair-2|planner-[0-9a-f]{16})", "v=planner-" + version, index.read_text())
+          index.write_text(text)
+          PY
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
