@@ -1,0 +1,38 @@
+name: Deploy Planner demo
+on:
+  push:
+    branches: [main]
+    paths: ['payload/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack verified static build
+        run: |
+          set -euo pipefail
+          cat payload/part-*.b64 | base64 --decode > "$RUNNER_TEMP/site.tar.gz"
+          echo "cbcd5df36747375150d3547a0cccb95554b3f8a57c32b94addc4239ceb8c2438  $RUNNER_TEMP/site.tar.gz" | sha256sum --check
+          mkdir site
+          tar -xzf "$RUNNER_TEMP/site.tar.gz" -C site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
